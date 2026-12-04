@@ -350,10 +350,24 @@ function parseSummaryInput(field, text) {
   return { error: "unknown field" };
 }
 
+/* Commitments page: one week's list of committed orders. Blank rows are dropped; returns {rows} or {error}. */
+function cleanCommitRows(rows) {
+  const out = [], seen = new Set();
+  for (const [i, r] of (rows || []).entries()) {
+    const so = normOrder(r.so), q = String(r.qty ?? "").trim();
+    if (!so && !q) continue;
+    if (!so) return { error: `Row ${i + 1}: SO # is digits, like 136422` };
+    if (!/^\d+$/.test(q) || +q <= 0) return { error: `Row ${i + 1}: quantity must be a whole number above 0` };
+    if (seen.has(so)) return { error: `SO${so} is listed twice` };
+    seen.add(so); out.push({ so: "SO" + so, qty: +q });
+  }
+  return { rows: out };
+}
+
 const ElbowLogic = {
   KEY, HOURS, SPEC, FIELD_NAME, fmtNum, normDia, normOrder, normDeg, parseISODate, fmtDate, hourTime,
   buildReports, partCandidates, resolve, rollUp, summaryRows, blocking, applyItem, specKey,
-  parseHourInput, parseSummaryInput, parseTime,
+  parseHourInput, parseSummaryInput, parseTime, cleanCommitRows,
 };
 if (typeof module !== "undefined") module.exports = ElbowLogic;
 if (typeof window !== "undefined") window.ElbowLogic = ElbowLogic;

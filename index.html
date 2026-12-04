@@ -301,6 +301,18 @@ table.log tr.grp .caret{display:inline-block;width:18px;color:var(--muted)}
 table.log tr.grp .cnt{margin-left:10px;font-size:12px;color:var(--muted-2)}
 table.log tr.sub td:first-child{padding-left:28px}
 table.dia td,table.data td:first-child{white-space:nowrap}
+/* Commitments: the weekly list on the left; every-2, every-3 and the 6-week plan on the right */
+.commitgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--s5);align-items:start}
+.commitgrid .card{margin:0 0 var(--s5)}
+.commitbar{display:flex;align-items:center;flex-wrap:wrap;gap:var(--s3);padding:12px 16px}
+.addorder{margin-top:var(--s3)}
+table.grid.commit{min-width:0}
+table.commit td.act{width:1%}
+table.commit input::placeholder{color:var(--faint);font-family:var(--sans);font-weight:400;letter-spacing:0;text-transform:none}
+table.commit.plan tr.now td{background:var(--field)}
+table.commit.plan td{white-space:nowrap}
+@media (max-width:1100px){.commitgrid{grid-template-columns:minmax(0,1fr)}}
+table.commit tfoot td{border-top:1px solid var(--ink);border-bottom:0}
 table.use td,table.use th{white-space:nowrap}
 table.use td.topshare{font-weight:700}
 table.oee tr.total td{background:var(--surface);border-top:1px solid var(--line-strong)}
@@ -650,8 +662,18 @@ body.signed-out>*:not(.authgate):not(#toast){display:none!important}
   #combo li{padding:13px 16px}
   .tab-fixes button{padding:12px 12px 13px 16px}
 }
+/* five page tabs: the signed-in email, then the Live note, give way so Upload stays inside the bar */
+@media (max-width:1560px){.whoami{display:none}}
+@media (max-width:1440px){.updated-note:not(.off){display:none}}
+/* tablets and screens up to 1360 wide: the five page tabs move to a bar along the bottom, under the thumb */
+@media (max-width:1360px){
+  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+  .pagenav{position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;gap:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--black);border-top:1px solid rgba(255,255,255,.14)}
+  .pagenav button{flex:1 1 0;min-width:0;height:64px;padding:0 4px;font-size:14px;letter-spacing:.08em;color:var(--on-black-2);white-space:normal;line-height:1.1}
+  .pagenav button[aria-current="page"]{background:none;color:#fff;box-shadow:inset 0 3px 0 var(--red)}
+  .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+}
 @media (max-width:1280px){
-  .whoami{display:none}
   .pagenav button{padding:0 13px;font-size:15px}
   .frow.r1,.frow.r2,.frow.r3{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -666,16 +688,11 @@ body.signed-out>*:not(.authgate):not(#toast){display:none!important}
 /* tablets held upright and phones: the page tabs move to a bar along the bottom, under the thumb */
 @media (max-width:900px){
   :root{--bar-h:64px;--bar-top:8px}
-  body{padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
   header{gap:var(--s3);padding-left:var(--s3)}
   .brand,.brand img{width:92px}
   .brand .wordmark{font-size:7.5px;letter-spacing:.13em}
-  .pagenav{position:fixed;left:0;right:0;bottom:0;z-index:45;margin:0;gap:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--black);border-top:1px solid rgba(255,255,255,.14)}
-  .pagenav button{flex:1;height:64px;padding:0 4px;font-size:14px;letter-spacing:.08em;color:var(--on-black-2);white-space:normal;line-height:1.1}
-  .pagenav button[aria-current="page"]{background:none;color:#fff;box-shadow:inset 0 3px 0 var(--red)}
   .upload-nav{padding:0 20px;font-size:15px}
   .auth-out,.lock-btn{padding:0 14px;font-size:13px}
-  .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
   .band{padding:28px 0 30px}
   .band .kpis{margin-top:var(--s6);gap:var(--s6) 0}
   .band .kpi{flex:1 1 30%}
@@ -700,6 +717,7 @@ body.signed-out>*:not(.authgate):not(#toast){display:none!important}
   .auth-out,.lock-btn{padding:0 10px;font-size:12px;letter-spacing:.08em}
   .upload-nav{margin-left:0;padding:0 14px}
   .upload-nav::after{content:none}
+  .pagenav button{font-size:12px;letter-spacing:.03em}   /* five tabs share a phone width */
   .band .kpi{flex:1 1 44%;padding:0 var(--s4)}
   .band .kpi:nth-child(odd){padding-left:0;border-left:0}
   .band .kpis.pk:not(.kdescs) .kpi:nth-child(odd){padding-left:var(--s4);border-left:1px solid var(--on-black-line)}
@@ -813,7 +831,7 @@ tr.hit td,table.log tr.grp td{transition:background-color 120ms ease}
 .pagenav .nav-ind{position:absolute;z-index:0;top:50%;left:0;width:100px;height:var(--ctl);margin-top:calc(var(--ctl)/-2);background:var(--ink);transform-origin:0 50%;pointer-events:none;
   transition:transform 280ms var(--ease-in-out),opacity var(--d-hover) ease}
 .pagenav.has-ind button[aria-current="page"]{background:none}
-@media (max-width:900px){
+@media (max-width:1360px){
   .pagenav .nav-ind{top:0;height:3px;margin-top:0;background:var(--red)}
   .pagenav.has-ind button[aria-current="page"]{box-shadow:none}
 }
@@ -926,7 +944,7 @@ tr.live-flash td{animation:liveflash 1.8s ease-out}
       <div class="wordmark">Elbow Production Portal</div>
     </div>
     <nav class="pagenav" id="pagenav" aria-label="Pages">
-      <button data-page="overview">Overview</button><button data-page="analytics">Analytics</button><button data-page="oee">Efficiency</button><button data-page="log">Production Log</button>
+      <button data-page="overview">Overview</button><button data-page="analytics">Analytics</button><button data-page="oee">Efficiency</button><button data-page="log">Production Log</button><button data-page="commit">Commitments</button>
     </nav>
     <div class="header-actions">
       <div class="updated-note" id="livestat" role="status"></div>
@@ -941,6 +959,7 @@ tr.live-flash td{animation:liveflash 1.8s ease-out}
   <div id="page-log" class="page hidden"></div>
   <div id="page-analytics" class="page hidden"></div>
   <div id="page-oee" class="page hidden"></div>
+  <div id="page-commit" class="page hidden"></div>
 
   <div id="page-upload" class="page hidden">
   <div class="band">
@@ -2093,6 +2112,8 @@ async function connect() {
     live("days", P.days);
     loadAll("sheets").then(sh => { P.sheets = sh; P.oeeStd = null; live("sheets", P.sheets); if (P.page === "oee" || P.page === "overview") render(); })
       .catch(e => { console.error(e); P.sheetsFailed = true; if (P.page === "oee") render(); });
+    loadAll("commitments").then(m => { P.commit = m; live("commitments", P.commit); if (P.page === "commit") render(); })
+      .catch(e => { console.error(e); P.commitFailed = true; if (P.page === "commit") render(); });
   } catch (e) {
     console.error(e); P.failed = "Couldn't load the production database. Reload the page to try again."; render();
   }
@@ -2259,7 +2280,7 @@ function show(page) {
   calClose();
   if (page === "analytics" && P.anF) { P.F = P.anF; P.anF = null; }
   P.page = page;
-  for (const p of ["overview", "log", "analytics", "oee", "upload"]) $("#page-" + p).classList.toggle("hidden", p !== page);
+  for (const p of ["overview", "log", "analytics", "oee", "commit", "upload"]) $("#page-" + p).classList.toggle("hidden", p !== page);
   document.querySelectorAll("[data-page]").forEach(b => b.setAttribute("aria-current", b.dataset.page === page ? "page" : "false"));
   $("#newbatch").classList.toggle("hidden", page !== "upload" || U.ST.step === "upload");
   if (window.CFIPolish) window.CFIPolish.enter(page);        // look only: lets the page play its entrance once
@@ -2271,6 +2292,7 @@ function render() {
   else if (P.page === "log") renderLog();
   else if (P.page === "analytics") renderAnalytics();
   else if (P.page === "oee") renderOEE();
+  else if (P.page === "commit") renderCommit();
 }
 function emptyState(box) {
   if (P.failed) { put(box, h("div", { class: "note red", style: "margin:24px" }, P.failed)); return true; }
@@ -2488,6 +2510,136 @@ function filterRail(onChange) {
       chips.length ? h("div", { class: "fchips" }, ...chips) : null,
       parts || ranged || P.F.q ? h("button", { type: "button", class: "text-btn fclear", onclick: () => { Object.assign(P.F, emptyDims(), { q: "", from: P.dates[0], to: P.lastDate }); P.open = new Set(); onChange(); } }, "Clear all") : null),
     open ? body : null);
+}
+
+/* ============================== Commitments ============================== */
+// Each week's committed orders, one document per week in "commitments" (id = the week's Monday), in three lists:
+// every week ("rows"), every 2 weeks ("every2") and every 3 weeks ("every3"). From them the page lays out the
+// 6-week plan the production meeting uses: weekly orders every week, every-2 orders in weeks 2, 4 and 6,
+// every-3 orders in weeks 3 and 6. Editors type the lists in (or copy last week's); everyone else sees them read-only.
+const GROUPS_C = [["rows", "Every week"], ["every2", "Every 2 weeks"], ["every3", "Every 3 weeks"]];
+const PLAN_WEEKS = [1, 2, 3, 4, 5, 6];
+const CW = { week: null, drafts: new Map() };       // drafts: week -> { rows, every2, every3, base } of unsaved edits; base = the updatedAt they started from
+const isoToday = () => { const t = new Date(); return new Date(t.getTime() - t.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const qtySum = list => list.reduce((n, r) => n + (/^\d+$/.test(String(r.qty).trim()) ? +r.qty : 0), 0);
+function renderCommit() {
+  const box = $("#page-commit");
+  if (P.failed) return put(box, h("div", { class: "note red" }, P.failed));
+  if (P.commitFailed) return put(box, h("div", { class: "note red" }, "Couldn't load the commitments. Reload the page to try again."));
+  if (!P.commit) return put(box, h("div", { class: "loading" }, "Loading commitments…"));
+  const thisWeek = weekOf(isoToday()), wk = CW.week || (CW.week = thisWeek);
+  const saved = P.commit.get(wk), draft = CW.drafts.get(wk);
+  const fromSaved = k => (saved?.[k] || []).map(r => ({ so: r.so, qty: String(r.qty) }));
+  const lists = draft || Object.fromEntries(GROUPS_C.map(([k]) => [k, fromSaved(k)]));
+  const edit = () => CW.drafts.get(wk) || (CW.drafts.set(wk, { ...lists, base: saved?.updatedAt ?? null }), CW.drafts.get(wk));
+  const go = w => { CW.week = w; renderCommit(); };
+
+  // the 6-week plan, worked out from the three totals; redrawn as quantities are typed
+  const planBody = h("tbody", {}), planFoot = h("tfoot", {}), heroNum = h("b", {}), kpi2 = h("b", {}), kpi3 = h("b", {}), kpi6 = h("b", {});
+  const drawPlan = () => {
+    const [w1, w2, w3] = GROUPS_C.map(([k]) => qtySum(lists[k]));
+    const rows = PLAN_WEEKS.map(n => [n, w1, n % 2 === 0 ? w2 : 0, n % 3 === 0 ? w3 : 0]);
+    const tot = i => rows.reduce((s, r) => s + r[i], 0);
+    planBody.replaceChildren(...rows.map(([n, a, b, c]) => h("tr", { class: n === 1 ? "now" : "" },
+      h("td", {}, h("b", {}, `Week ${n}`), h("span", { class: "muted" }, "  " + L.fmtDate(shiftDate(wk, 7 * (n - 1))).slice(0, 5))),
+      h("td", { class: "num" }, fmt(a)), h("td", { class: "num" }, b ? fmt(b) : "–"), h("td", { class: "num" }, c ? fmt(c) : "–"), h("td", { class: "num" }, h("b", {}, fmt(a + b + c))))));
+    planFoot.replaceChildren(h("tr", {}, h("td", {}, h("b", {}, "6-week total")), ...[1, 2, 3].map(i => h("td", { class: "num" }, h("b", {}, fmt(tot(i))))),
+      h("td", { class: "num" }, h("b", {}, fmt(tot(1) + tot(2) + tot(3))))));
+    heroNum.textContent = fmt(w1); kpi2.textContent = fmt(w2); kpi3.textContent = fmt(w3); kpi6.textContent = fmt(tot(1) + tot(2) + tot(3));
+  };
+
+  const band = h("div", { class: "band" },
+    h("div", { class: "pagehead" },
+      h("div", { class: "efftitle" }, h("h1", {}, "Commitments"), h("span", { class: "subtitle" }, "Week of " + L.fmtDate(wk))),
+      h("div", { class: "tools weekbar" },
+        h("button", { class: "ghost-btn", "aria-label": "Previous week", onclick: () => go(shiftDate(wk, -7)) }, "‹ Prev"),
+        wk !== thisWeek ? h("button", { class: "ghost-btn", onclick: () => go(thisWeek) }, "This week") : null,
+        h("button", { class: "ghost-btn", "aria-label": "Next week", onclick: () => go(shiftDate(wk, 7)) }, "Next ›"))),
+    h("div", { class: "kpis pk" },
+      h("div", { class: "kpi" }, heroNum, h("span", {}, "Committed this week")),
+      h("div", { class: "kpi" }, kpi2, h("span", {}, "Every 2 weeks")),
+      h("div", { class: "kpi" }, kpi3, h("span", {}, "Every 3 weeks")),
+      h("div", { class: "kpi" }, kpi6, h("span", {}, "6-week total"))));
+  const plan = h("section", { class: "card" },
+    h("div", { class: "card-head" }, h("h2", { class: "section-label" }, "6-week production plan"),
+      h("span", { class: "save-note" }, "Every-2-week orders in weeks 2, 4 and 6; every-3-week orders in weeks 3 and 6.")),
+    h("div", { class: "tw" }, h("table", { class: "grid data commit plan" },
+      h("thead", {}, h("tr", {}, h("th", {}, "Week"), h("th", { class: "num" }, "Weekly"), h("th", { class: "num" }, "Every 2 weeks"), h("th", { class: "num" }, "Every 3 weeks"), h("th", { class: "num" }, "Total"))),
+      planBody, planFoot)));
+  const who = saved ? h("p", { class: "save-note" }, `Last saved ${new Date(saved.updatedAt).toLocaleString([], { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" })}${saved.by ? " by " + saved.by : ""}.`) : null;
+
+  // one card per list
+  let note, saveBtn;
+  const dirty = () => { note.textContent = "Unsaved changes"; saveBtn.disabled = false; };
+  const listCard = ([k, label]) => {
+    const rows = lists[k], sub = h("b", {}, fmt(qtySum(rows)));
+    const head = h("div", { class: "card-head" }, h("h2", { class: "section-label" }, label), h("span", { class: "save-note" }, `${rows.length} order${rows.length === 1 ? "" : "s"} · `, sub, " elbows"));
+    if (!P.canWrite) return h("section", { class: "card" }, head, rows.length ? h("div", { class: "tw" }, h("table", { class: "grid data commit" },
+        h("thead", {}, h("tr", {}, h("th", {}, "SO #"), h("th", { class: "num" }, "Qty"))),
+        h("tbody", {}, ...rows.map(r => h("tr", { "data-k": k + r.so }, h("td", { class: "mono" }, r.so), h("td", { class: "num" }, fmt(+r.qty))))))) : h("p", { class: "save-note" }, "None this week."));
+    const tb = h("tbody", {});
+    rows.forEach((r, i) => {
+      const so = h("input", { type: "text", class: "mono", value: r.so, placeholder: "SO #", autocomplete: "off", spellcheck: "false", "aria-label": `${label} row ${i + 1} SO #` });
+      const qty = h("input", { type: "text", inputmode: "numeric", value: r.qty, placeholder: "Qty", autocomplete: "off", "aria-label": `${label} row ${i + 1} quantity` });
+      so.addEventListener("input", () => { edit()[k][i].so = so.value; dirty(); });
+      qty.addEventListener("input", () => { edit()[k][i].qty = qty.value; sub.textContent = fmt(qtySum(lists[k])); drawPlan(); dirty(); });
+      tb.append(h("tr", {}, h("td", {}, so), h("td", { class: "num" }, qty),
+        h("td", { class: "act" }, h("button", { class: "icon-btn", title: "Remove", "aria-label": `Remove ${label} row ${i + 1}`, onclick: () => { edit()[k].splice(i, 1); renderCommit(); } }, "×"))));
+    });
+    const add = () => { edit()[k].push({ so: "", qty: "" }); renderCommit(); const ins = box.querySelectorAll(`[data-group="${k}"] input.mono`); ins[ins.length - 1]?.focus(); };
+    return h("section", { class: "card", "data-group": k }, head,
+      rows.length ? h("div", { class: "tw" }, h("table", { class: "grid commit" },
+        h("thead", {}, h("tr", {}, h("th", {}, "SO #"), h("th", { class: "num" }, "Qty"), h("th", { "aria-label": "Remove" }))), tb)) : null,
+      h("button", { class: "ghost-btn addorder", onclick: add }, "+ Add order"));
+  };
+
+  let actions = null;
+  if (P.canWrite) {
+    const has = w => GROUPS_C.some(([k]) => (P.commit.get(w)?.[k] || []).length);
+    const prevWk = [...P.commit.keys()].filter(k => k < wk && has(k)).sort().pop();
+    let armed = 0;
+    const copy = e => {
+      if (GROUPS_C.some(([k]) => lists[k].length) && Date.now() - armed > 4000) { armed = Date.now(); e.currentTarget.textContent = "Click again to replace these lists"; return; }
+      const d = edit(), src = P.commit.get(prevWk);
+      for (const [k] of GROUPS_C) d[k] = (src[k] || []).map(r => ({ so: r.so, qty: String(r.qty) }));
+      toast(`Copied the week of ${L.fmtDate(prevWk)}. Save to keep it.`); renderCommit();
+    };
+    const save = async () => {
+      const clean = {};
+      for (const [k, label] of GROUPS_C) { const res = L.cleanCommitRows(lists[k]); if (res.error) return toast(`${label}: ${res.error}`); clean[k] = res.rows; }
+      const d = edit(), ref = P.db.doc("commitments/" + wk), doc = { date: wk, ...clean, updatedAt: Date.now(), by: P.user?.email || "" };
+      saveBtn.disabled = true; saveBtn.textContent = "Saving…";
+      try {
+        await P.db.runTransaction(async t => {          // refuse to overwrite lists someone else saved after these were opened
+          const snap = await t.get(ref);
+          if ((snap.exists ? snap.data().updatedAt : null) !== d.base) throw { code: "moved" };
+          t.set(ref, doc);
+        });
+        P.commit.set(wk, doc); CW.drafts.delete(wk);
+        toast(`Saved the week of ${L.fmtDate(wk)}.`); renderCommit();
+      } catch (e) {
+        saveBtn.disabled = false; saveBtn.textContent = "Save";
+        toast(e?.code === "moved" ? "Someone else saved this week. Discard your changes to see theirs, then edit again."
+          : e?.code === "permission-denied" ? "You don't have permission to change commitments." : "Couldn't save. Check your connection and try again.");
+      }
+    };
+    note = h("span", { class: "save-note" }, draft ? "Unsaved changes" : "");
+    saveBtn = h("button", { class: "save-btn", disabled: draft ? null : true, onclick: save }, "Save");
+    actions = h("div", { class: "card commitbar" },
+      prevWk ? h("button", { class: "ghost-btn", onclick: copy }, "Copy last week") : null,
+      h("span", { style: "flex:1" }), note,
+      draft ? h("button", { class: "quiet-btn", onclick: () => { CW.drafts.delete(wk); renderCommit(); } }, "Discard") : null,
+      saveBtn);
+  }
+  const stale = draft && saved && saved.updatedAt !== draft.base;
+  drawPlan();
+  put(box, band,
+    stale ? h("div", { class: "note amber" }, "Someone else saved this week while you were editing. Discard to see their lists.") : null,
+    actions,
+    h("div", { class: "commitgrid" },
+      h("div", {}, listCard(GROUPS_C[0])),
+      h("div", {}, listCard(GROUPS_C[1]), listCard(GROUPS_C[2]), plan)),
+    who);
 }
 
 /* ============================== Production Log ============================== */

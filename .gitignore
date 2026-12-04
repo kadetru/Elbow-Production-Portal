@@ -1,3 +1,4 @@
 elbow-portal-backup-*.json
 *serviceAccount*.json
 .claude/
+commitments-history.json

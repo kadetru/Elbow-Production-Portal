@@ -21,3 +21,11 @@ test("one bender shift becomes one row per item and SO run", () => {
     ["40CSW92P", "SO135400", 5, 0, "07:00", "08:00"],      // a new SO starts a new row
   ]);
 });
+
+test("a week's commitments: blank rows dropped, SO # normalised, bad rows refused", () => {
+  assert.deepStrictEqual(L.cleanCommitRows([{ so: "137116", qty: "450" }, { so: "", qty: "" }, { so: "SO 139061", qty: 400 }]).rows,
+    [{ so: "SO137116", qty: 450 }, { so: "SO139061", qty: 400 }]);
+  assert.match(L.cleanCommitRows([{ so: "137116", qty: "4.5" }]).error, /Row 1: quantity/);
+  assert.match(L.cleanCommitRows([{ so: "", qty: "10" }]).error, /Row 1: SO #/);
+  assert.match(L.cleanCommitRows([{ so: "137116", qty: 1 }, { so: "SO137116", qty: 2 }]).error, /listed twice/);
+});
