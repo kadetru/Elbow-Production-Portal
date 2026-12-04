@@ -314,6 +314,22 @@ table.commit.plan td{white-space:nowrap}
 @media (max-width:1100px){.commitgrid{grid-template-columns:minmax(0,1fr)}}
 table.commit tfoot td{border-top:1px solid var(--ink);border-bottom:0}
 table.use td,table.use th{white-space:nowrap}
+/* Weekly summary: each bender's Day / Night / Total sits between rules, like the Excel sheet */
+table.weeklytbl th.grp,table.weeklytbl td.grp{border-left:1px solid var(--line-strong)}
+table.weeklytbl td,table.weeklytbl th{padding:8px 3px;font-size:12.5px;overflow:hidden;text-overflow:clip}
+table.weeklytbl th{font-size:10.5px!important;letter-spacing:.04em!important}
+table.weeklytbl td:first-child,table.weeklytbl th:first-child{padding-left:6px}
+table.weeklytbl thead tr:first-child th{text-align:center;border-bottom:1px solid var(--line);font-size:11.5px!important;letter-spacing:.08em!important}
+table.weeklytbl td:nth-last-child(-n+3),table.weeklytbl th.all{background:var(--field)}
+table.weeklytbl tfoot td{border-top:1px solid var(--ink);border-bottom:0;padding-top:11px;padding-bottom:11px}
+/* compact and fixed-width so every bender fits on the screen without scrolling sideways */
+table.grid.weeklytbl{min-width:0;width:100%;table-layout:fixed}
+table.weeklytbl col.date{width:84px}
+table.weeklytbl col.all{width:46px}
+table.weeklytbl col.tot{width:38px}
+@media (max-width:1300px){table.weeklytbl td{font-size:12px}table.weeklytbl tfoot td{font-size:10.5px}table.weeklytbl col.tot{width:34px}table.weeklytbl th[data-short]{font-size:0!important}table.weeklytbl th[data-short]::after{content:attr(data-short);font-size:10.5px}}   /* Day / Night / Total become D / N / T */
+@media (max-width:1100px){table.weeklytbl td,table.weeklytbl th{padding-left:1px;padding-right:1px}table.weeklytbl td{font-size:11.5px}table.weeklytbl col.date{width:68px}table.weeklytbl col.all{width:40px}table.weeklytbl col.tot{width:31px}}
+@media (max-width:900px){table.grid.weeklytbl{min-width:860px}}   /* tablets held upright and phones: scroll sideways rather than squeeze */
 table.use td.topshare{font-weight:700}
 table.oee tr.total td{background:var(--surface);border-top:1px solid var(--line-strong)}
 tr.inrun td{background:var(--steel-tint)}
@@ -2643,6 +2659,41 @@ function renderCommit() {
 }
 
 /* ============================== Production Log ============================== */
+/* ---- Weekly Summary: the SUMMARY sheet of the Excel hourly report. One week, Sunday to Saturday like the sheet;
+        good pieces (PCS/HR) by day, bender and shift, an All Benders column and a Week Total row.
+        Uses every stored record, so it ignores the log's filters. ---- */
+const sundayOf = d => shiftDate(d, -new Date(d + "T12:00:00").getDay());
+function weeklySummary() {
+  if (!P.ws) P.ws = sundayOf(P.lastDate || isoToday());                  // opens on the latest week with data
+  const ws = P.ws, days = [0, 1, 2, 3, 4, 5, 6].map(n => shiftDate(ws, n)), we = days[6];
+  const benders = Array.from({ length: Math.max(8, ...P.rows.map(r => +r.bender || 0)) }, (_, i) => i + 1);
+  const sum = new Map();                                                  // "date|bender|shift" -> good pieces
+  for (const r of P.rows) if (r.date >= ws && r.date <= we) { const k = `${r.date}|${r.bender}|${r.shift}`; sum.set(k, (sum.get(k) || 0) + r.good); }
+  const at = (d, b, sh) => sum.get(`${d}|${b}|${sh}`) || 0;
+  const of = (ds, bs, shs) => ds.reduce((n, d) => n + bs.reduce((m, b) => m + shs.reduce((k, sh) => k + at(d, b, sh), 0), 0), 0);
+  const trio = (ds, bs, strong) => [[1], [2], [1, 2]].map((shs, i) => { const v = of(ds, bs, shs);
+    return h("td", { class: "num" + (i === 0 ? " grp" : "") }, v ? (strong || i === 2 ? h("b", {}, String(v)) : String(v)) : h("span", { class: "muted" }, "–")); });   // no thousands comma, like the Excel sheet: keeps the columns narrow
+  const label = d => { const t = new Date(d + "T12:00:00"); return t.toLocaleDateString([], { weekday: "short" }) + " " + (t.getMonth() + 1) + "/" + t.getDate(); };
+  const go = w => { P.ws = w; renderLog(); };
+  const latest = sundayOf(P.lastDate || isoToday());
+  const groups = [...benders.map(b => `Bender ${b}`), "All benders"];
+  return h("section", { class: "card weekly" },
+    h("div", { class: "card-head" },
+      h("h2", { class: "section-label" }, `Weekly summary · ${L.fmtDate(ws).slice(0, 5)} – ${L.fmtDate(we).slice(0, 5)}`),
+      h("div", { class: "tools" },
+        h("button", { class: "ghost-btn", "aria-label": "Previous week", onclick: () => go(shiftDate(ws, -7)) }, "‹ Prev"),
+        ws !== latest ? h("button", { class: "ghost-btn", onclick: () => go(latest) }, "Latest") : null,
+        h("button", { class: "ghost-btn", "aria-label": "Next week", onclick: () => go(shiftDate(ws, 7)) }, "Next ›"))),
+    h("div", { class: "tw" }, h("table", { class: "grid data use weeklytbl" },
+      h("colgroup", {}, h("col", { class: "date" }), ...groups.flatMap((g, i) => [0, 1, 2].map(j => h("col", { class: i === benders.length ? "all" : j === 2 ? "tot" : null })))),
+      h("thead", {},
+        h("tr", {}, h("th", {}, ""), ...groups.map((g, i) => h("th", { colspan: "3", class: "grp" + (i === benders.length ? " all" : "") }, g))),
+        h("tr", {}, h("th", {}, "Date"), ...groups.flatMap(() => ["Day", "Night", "Total"].map((t, i) => h("th", { class: "num" + (i === 0 ? " grp" : ""), "data-short": t[0], title: t }, t))))),
+      h("tbody", {}, ...days.map(d => h("tr", {}, h("td", {}, label(d)), ...benders.flatMap(b => trio([d], [b])), ...trio([d], benders, true)))),
+      h("tfoot", {}, h("tr", {}, h("td", {}, h("b", {}, "Week total")), ...benders.flatMap(b => trio(days, [b], true)), ...trio(days, benders, true))))),
+    h("p", { class: "save-note" }, "Good pieces (PCS/HR) from the hourly logs, Sunday to Saturday like the Excel summary. Not affected by the filters below."));
+}
+
 const COLS = [
   ["date", "Date", r => L.fmtDate(r.date)], ["bender", "Bender", r => r.bender], ["shift", "Shift", r => r.shift === 1 ? "Day" : "Night"],
   ["item", "Item", r => r.item, "mono"], ["units", "Units", r => fmt(r.units), "num"], ["rej", "Rejects", r => fmt(r.rej), "num"],
@@ -2702,7 +2753,7 @@ function renderLog() {
         h("span", { class: "save-note" }, P.group ? "Click a group to open its records. Edit changes, deletes or moves a record." : `${rows.length.toLocaleString()} records. Click one for its details; Edit changes or deletes it.`)),
       h("div", { class: "tw" }, h("table", { class: "grid data log" }, head, tb)),
       !P.group && sorted.length > P.limit ? h("button", { class: "quiet-btn", style: "margin-top:12px", onclick: () => { P.limit += 400; renderLog(); } }, `Show more (${(sorted.length - P.limit).toLocaleString()} left)`) : null));
-  put(box, band, h("div", { class: "lwrap" }, filterRail(() => { P.limit = 200; renderLog(); }), main));
+  put(box, band, weeklySummary(), h("div", { class: "lwrap" }, filterRail(() => { P.limit = 200; renderLog(); }), main));
 }
 async function exportCsv(rows) {
   const head = ["Date", "Shift", "Bender", "Item", "Diameter", "Type", "Wall", "Degree", "Radius", "SO #", "Units Produced", "Rejects", "Accepted", "Start", "End", "Run Minutes", "Std Min/Elbow", "Efficiency"];
