@@ -1984,7 +1984,7 @@ const ACC = "Accepted elbows";                // = units: PCS/HR on the hourly l
 
 /* ============================== data ============================== */
 const P = {
-  db: null, user: null, canWrite: false, ready: false, failed: null, start: DEFAULT_START,
+  db: null, user: null, canWrite: false, canCommit: false, ready: false, failed: null, start: DEFAULT_START,
   days: new Map(), rows: [], view: [], logdata: {}, std: null, lastDate: null,
   page: "overview", O: { mode: "7", from: null, to: null },
   F: { from: null, to: null, bender: [], shift: [], type: [], dia: [], wall: [], deg: [], rad: [], item: [], q: "" },
@@ -2118,6 +2118,7 @@ async function connect() {
   try { const us = await P.db.doc(`users/${fu.uid}`).get(); role = us.exists ? us.data().role : null; } catch (e) { console.error(e); }
   P.user = { uid: fu.uid, email: fu.email, role };
   P.canWrite = role === "editor";
+  P.canCommit = role === "editor" || role === "production";       // production may edit the Commitments page only
   try {
     const [it, ld, st] = await Promise.all([P.db.doc("ref/items").get(), P.db.doc("ref/logdata").get(), P.db.doc("ref/settings").get()]);
     if (it.exists && Array.isArray(it.data().items)) U.setItems(it.data().items);
@@ -2590,7 +2591,7 @@ function renderCommit() {
   const listCard = ([k, label]) => {
     const rows = lists[k], sub = h("b", {}, fmt(qtySum(rows)));
     const head = h("div", { class: "card-head" }, h("h2", { class: "section-label" }, label), h("span", { class: "save-note" }, `${rows.length} order${rows.length === 1 ? "" : "s"} · `, sub, " elbows"));
-    if (!P.canWrite) return h("section", { class: "card" }, head, rows.length ? h("div", { class: "tw" }, h("table", { class: "grid data commit" },
+    if (!P.canCommit) return h("section", { class: "card" }, head, rows.length ? h("div", { class: "tw" }, h("table", { class: "grid data commit" },
         h("thead", {}, h("tr", {}, h("th", {}, "SO #"), h("th", { class: "num" }, "Qty"))),
         h("tbody", {}, ...rows.map(r => h("tr", { "data-k": k + r.so }, h("td", { class: "mono" }, r.so), h("td", { class: "num" }, fmt(+r.qty))))))) : h("p", { class: "save-note" }, "None this week."));
     const tb = h("tbody", {});
@@ -2610,7 +2611,7 @@ function renderCommit() {
   };
 
   let actions = null;
-  if (P.canWrite) {
+  if (P.canCommit) {
     const has = w => GROUPS_C.some(([k]) => (P.commit.get(w)?.[k] || []).length);
     const prevWk = [...P.commit.keys()].filter(k => k < wk && has(k)).sort().pop();
     let armed = 0;

@@ -23,8 +23,8 @@ Hosted on GitHub Pages, data in Firebase Firestore (project `cfi-elbow-productio
 - Every signed-in user can **view**.
 - To let someone **edit**, add a document in Firestore → `users` collection:
   - Document ID = their User UID (copy it from Authentication → Users)
-  - Field `role` (string) = `editor`
-- **Commitments** page: editors enter each week's committed orders (SO # + quantity) in three lists, every week / every 2 weeks / every 3 weeks, or copy last week's. The page shows the total committed this week and the 6-week plan (every-2 orders in weeks 2, 4, 6; every-3 in weeks 3, 6). Stored in the `commitments` collection, one document per week (id = that Monday; fields `rows`, `every2`, `every3`). Past weeks can be loaded with `migrate.html` from a file in the backup format.
+  - Field `role` (string) = `editor` to edit everything, or `production` to edit only the Commitments page (view everything else)
+- **Commitments** page: editors and the production role enter each week's committed orders (SO # + quantity) in three lists, every week / every 2 weeks / every 3 weeks, or copy last week's. The page shows the total committed this week and the 6-week plan (every-2 orders in weeks 2, 4, 6; every-3 in weeks 3, 6). Stored in the `commitments` collection, one document per week (id = that Monday; fields `rows`, `every2`, `every3`). Past weeks can be loaded with `migrate.html` from a file in the backup format.
 - Anyone without that document is view-only. Remove the document to take edit access away.
 
 ## First-time setup (in order)
