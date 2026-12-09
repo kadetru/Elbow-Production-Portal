@@ -1,24 +1,18 @@
 rules_version = '2';
+// RETIRED (December 2026): the Elbow Production Portal moved to NetSuite.
+// The data is kept, read-only: anyone signed in can still read it, nobody can change or delete it.
+// To bring the portal back, restore the previous rules from this repo's history (commit 9759292).
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
-    function role() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role; }
-    function editor() { return signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && role() == 'editor'; }
 
-    // Who can edit. Managed only from the Firebase console, never from the portal.
     match /users/{uid} {
       allow read: if signedIn() && request.auth.uid == uid;
       allow write: if false;
     }
-    // Commitments: the production role may also save a week's lists (no deletes, only the page's own fields).
-    match /commitments/{week} {
-      allow create, update: if signedIn() && exists(/databases/$(database)/documents/users/$(request.auth.uid)) && role() == 'production'
-        && request.resource.data.keys().hasOnly(['date', 'rows', 'every2', 'every3', 'updatedAt', 'by']);
-    }
-    // Everything else: anyone signed in can view, only editors can change.
     match /{col}/{doc=**} {
       allow read: if signedIn() && col != 'users';
-      allow write: if editor() && col != 'users';
+      allow write: if false;
     }
   }
 }
