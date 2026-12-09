@@ -22,6 +22,11 @@ main{width:100%;max-width:1100px;margin:0 auto;padding:48px clamp(20px,6vw,80px)
 h1{margin:18px 0 0;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:clamp(52px,8vw,112px);line-height:.88;text-transform:uppercase}
 p{margin:28px 0 0;max-width:34em;font-size:20px;line-height:1.5;color:var(--muted)}
 p b{color:#fff;font-weight:500}
+.btn{display:inline-flex;align-items:center;gap:12px;margin-top:36px;min-height:56px;padding:0 30px;background:var(--red);color:#fff;text-decoration:none;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;font-size:19px;letter-spacing:.12em;text-transform:uppercase;transition:background-color 160ms ease,transform 140ms cubic-bezier(.23,1,.32,1)}
+.btn::after{content:"→";font-family:"Barlow",sans-serif;font-weight:500;letter-spacing:0;transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+.btn:hover{background:#BB1219}.btn:hover::after{transform:translateX(4px)}.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.btn,.btn::after{transition:none}.btn:active{transform:none}}
 .rule{margin-top:40px;height:3px;width:120px;background:var(--red)}
 </style>
 </head>
@@ -31,7 +36,7 @@ p b{color:#fff;font-weight:500}
   <div class="eyebrow">Elbow Production Portal</div>
   <h1>This portal has moved to NetSuite</h1>
   <p>Production tracking, the production log, efficiency and weekly commitments are now in <b>NetSuite</b>. This page is no longer updated.</p>
-  <div class="rule"></div>
+  <a class="btn" href="https://1137369.app.netsuite.com/app/site/hosting/scriptlet.nl?script=3013&amp;deploy=1">Open in NetSuite</a>
 </main>
 </body>
 </html>
